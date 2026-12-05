@@ -156,6 +156,7 @@ in helpers.darwinAttrs {
           enable = true;
           desktop.enable = false;
           environmentFile.enable = mkDefault true;
+          package = mkDefault pkgs.t3code-server-bin;
         };
       } ];
     };
