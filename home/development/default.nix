@@ -12,6 +12,7 @@ with lib; {
 
   imports = [
     ./instructions.nix
+    ./antigravity.nix
     ./claude.nix
     ./codex.nix
     ./cursor.nix

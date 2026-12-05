@@ -16,9 +16,12 @@ let
 
   homeCfg = hm.modules.development.t3code;
   parentDevelopment = config.home-manager.users.${user}.modules.development;
+
   developmentDefaults = mapAttrs (_: mkDefault) (removeAttrs parentDevelopment [
-    "enable" "instructions" "claude" "codex" "cursor" "grok" "t3code" "gh"
+    "enable" "instructions" "antigravity" "claude" "codex" "cursor" "grok" "t3code" "gh"
   ]);
+
+  servicePackages = cfg.extraPackages ++ [ pkgs.nodejs ];
 
   shell = "${hm.programs.zsh.package}/bin/zsh";
   sandbox = import ./sandbox.nix inputs { inherit home; };
@@ -60,9 +63,7 @@ let
     # Seatbelt blocks Codex from obtaining TLS roots through the Keychain.
     export SSL_CERT_FILE="''${SSL_CERT_FILE:-/private/etc/ssl/cert.pem}"
 
-    ${optionalString (cfg.extraPackages != [ ]) ''
-      export PATH=${escapeShellArg (makeBinPath cfg.extraPackages)}:"$PATH"
-    ''}
+    export PATH=${escapeShellArg (makeBinPath servicePackages)}:"$PATH"
 
     exec ${sandbox} "$@"
   '';
@@ -139,6 +140,7 @@ in helpers.darwinAttrs {
       enable = true;
       home.modules.development = mkMerge [ developmentDefaults {
         enable = mkDefault true;
+        antigravity.enable = mkDefault true;
         claude = {
           enable = mkDefault true;
           environmentFile.enable = mkDefault true;
