@@ -15,7 +15,7 @@
     };
 
     linn = {
-      url = "github:kitten/linn/v0.4.0";
+      url = "github:kitten/linn/v0.4.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
