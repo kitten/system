@@ -47,11 +47,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794786379,
-        "narHash": "sha256-U9zNt75aM8S482bvV3X1ubNJ946XzovaxCJGDc7walw=",
+        "lastModified": 1796437065,
+        "narHash": "sha256-fpIO61KnL21Uto7wRc6Fmn8yY/OmzQjYGlrfVtzQWIc=",
         "owner": "tadfisher",
         "repo": "android-nixpkgs",
-        "rev": "6df703ccc6b04fbaeb8c4a005f4700b15983a391",
+        "rev": "8e6d1e55bb492e9839d7a9df522df9ed1437c40d",
         "type": "github"
       },
       "original": {
