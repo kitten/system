@@ -4,17 +4,17 @@ let
   sources = {
     aarch64-darwin = {
       arch = "arm64";
-      hash = "sha256-g5Kk9Zyi13LEQIcfw8/yn7Sv0TT8UhBkiocq0I7MITY=";
+      hash = "sha256-f0b9KwfJDm/ttiP0clvEAwym6GzoL2mkha1JKMqJNQ0=";
     };
     x86_64-darwin = {
       arch = "x64";
-      hash = "sha256-zt1jlbOQSOn4JTPBvGgFiXi/RZokSP66VWyJvdzu6D4=";
+      hash = "sha256-tTXgI1FofrF2lwA8/E5Vtm9u4DEU8R34aDRyTiUUXiA=";
     };
   };
   source = sources.${stdenvNoCC.hostPlatform.system};
 in stdenvNoCC.mkDerivation rec {
   pname = "t3code-desktop-bin";
-  version = "0.1.8";
+  version = "0.1.13";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-${version}-${source.arch}.zip";
