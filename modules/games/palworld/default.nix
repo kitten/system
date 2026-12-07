@@ -96,14 +96,14 @@ in
       file = ./encrypt/palworld-passwd.age;
       group = "${baseCfg.group}";
       owner = "${baseCfg.user}";
-      mode = "770";
+      mode = "0440";
     };
 
     modules.router.nftables.capturePorts = [ cfg.port ];
     networking.firewall.allowedUDPPorts = [ cfg.port ];
 
     systemd.tmpfiles.rules = [
-      "d ${cfg.datadir} 0755 ${baseCfg.user} ${baseCfg.group} - -"
+      "d ${cfg.datadir} 0750 ${baseCfg.user} ${baseCfg.group} - -"
     ];
 
     systemd.sockets."${name}" = {

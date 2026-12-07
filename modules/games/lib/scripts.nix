@@ -31,13 +31,20 @@ with lib;
             echo "${n} already exists, moving"
             mv "${n}" "${n}.bak"
           fi
-          mkdir -p $(dirname "${n}")
-          ${pkgs.gawk}/bin/awk '{
-            for(varname in ENVIRON)
-              gsub("@"varname"@", ENVIRON[varname])
-            print
-          }' "${v}" > "${n}"
-          chmod --reference="${v}" "${n}"
+          mkdir -p "$(dirname "${n}")"
+          (
+            umask 077
+            ${pkgs.gawk}/bin/awk '{
+              for(varname in ENVIRON)
+                gsub("@"varname"@", ENVIRON[varname])
+              print
+            }' "${v}" > "${n}"
+          )
+          if [[ -x "${v}" ]]; then
+            chmod 0700 "${n}"
+          else
+            chmod 0600 "${n}"
+          fi
         '')
         files));
 

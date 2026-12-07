@@ -126,6 +126,8 @@ in helpers.linuxAttrs {
       file = ./encrypt/gitconfig.age;
       owner = knot.gitUser;
       group = knot.gitUser;
+      # Included from system-wide /etc/gitconfig; git exits 128 on unreadable includes,
+      # and knot secureMode runs git subprocesses as virtual UIDs outside the git group.
       mode = "0444";
     };
   };
