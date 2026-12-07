@@ -3,6 +3,11 @@
 with lib;
 let
   cfg = config.modules.automation;
+  cfgRouter = config.modules.router;
+  bindAddresses = unique (
+    [ "127.0.0.1" "::1" ]
+    ++ optional (cfgRouter.enable && cfgRouter.interfaces.internal != null) cfgRouter.address
+  );
 in {
   options.modules.automation.mqtt = {
     enable = mkOption {
@@ -53,20 +58,19 @@ in {
 
     services.mosquitto = {
       enable = true;
-      listeners = [
-        {
-          acl = [ "pattern readwrite #" ];
-          port = cfg.mqtt.port;
-          omitPasswordAuth = true;
-          settings = {
-            cafile = cfg.mqtt.cafile;
-            certfile = cfg.mqtt.certfile;
-            keyfile = cfg.mqtt.keyfile;
-            require_certificate = true;
-            allow_anonymous = true;
-          };
-        }
-      ];
+      listeners = map (address: {
+        inherit address;
+        acl = [ "pattern readwrite #" ];
+        port = cfg.mqtt.port;
+        omitPasswordAuth = true;
+        settings = {
+          cafile = cfg.mqtt.cafile;
+          certfile = cfg.mqtt.certfile;
+          keyfile = cfg.mqtt.keyfile;
+          require_certificate = true;
+          allow_anonymous = true;
+        };
+      }) bindAddresses;
     };
   };
 }

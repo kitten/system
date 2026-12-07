@@ -44,13 +44,30 @@ let
     Type = "simple";
     User = "homebridge";
     Group = "homebridge";
-    PermissionsStartOnly = true;
+    StateDirectory = "homebridge";
     WorkingDirectory = cfg.homebridge.userStoragePath;
     Restart = "always";
     RestartSec = 3;
     KillMode = "process";
-    CapabilityBoundingSet = [ "CAP_IPC_LOCK" "CAP_NET_ADMIN" "CAP_NET_BIND_SERVICE" "CAP_NET_RAW" "CAP_SETGID" "CAP_SETUID" "CAP_SYS_CHROOT" "CAP_CHOWN" "CAP_FOWNER" "CAP_DAC_OVERRIDE" "CAP_AUDIT_WRITE" "CAP_SYS_ADMIN" ];
-    AmbientCapabilities = [ "CAP_NET_RAW" "CAP_NET_BIND_SERVICE" ];
+    CapabilityBoundingSet = "";
+    AmbientCapabilities = "";
+    NoNewPrivileges = true;
+    ProtectSystem = "strict";
+    ReadWritePaths = [ cfg.homebridge.userStoragePath ];
+    ProtectHome = true;
+    PrivateTmp = true;
+    PrivateDevices = true;
+    ProtectKernelTunables = true;
+    ProtectKernelModules = true;
+    ProtectKernelLogs = true;
+    ProtectControlGroups = true;
+    ProtectClock = true;
+    ProtectHostname = true;
+    LockPersonality = true;
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    RestrictSUIDSGID = true;
+    RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" "AF_NETLINK" ];
   };
 
   defaultArgs = [
@@ -194,8 +211,6 @@ in {
         mkdir -p ${pluginPath}
         ${lnPlugins}
         cp --no-preserve=mode ${configFile} "${userStoragePath}/config.json"
-        chown homebridge "${userStoragePath}/config.json" "${pluginPath}"
-        chgrp homebridge "${userStoragePath}/config.json" "${pluginPath}"
       '';
     };
 
