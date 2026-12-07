@@ -1,4 +1,4 @@
-{ lib, config, pkgs, ... }:
+{ lib, config, pkgs, user, ... }:
 
 with lib;
 let
@@ -44,6 +44,13 @@ let
         .claude/
       '');
   };
+
+  localhostNoPromisor = pkgs.writeText "git-localhost-no-promisor" (generators.toGitINI {
+    "remote \"origin\"" = {
+      promisor = false;
+      partialclonefilter = "";
+    };
+  });
 
   userType = types.submodule {
     options = {
@@ -288,6 +295,15 @@ in {
 
         "remote \"origin\"" = remoteConfig;
       };
+
+      includes = map (pattern: {
+        condition = "hasconfig:remote.*.url:${pattern}";
+        path = localhostNoPromisor;
+      }) [
+        "${user}@localhost:*/**"
+        "localhost:*/**"
+        "ssh://${user}@localhost/**"
+      ];
     };
   };
 }
