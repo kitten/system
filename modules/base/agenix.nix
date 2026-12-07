@@ -2,14 +2,14 @@
 let
   homes = lib.attrValues (lib.filterAttrs (_: home: home.age.enable) config.home-manager.users);
   userDirectory = "${config.age.secretsMountPoint}/users";
-  lockdown = ''
-    for id in ${lib.escapeShellArgs config.age.identityPaths}; do
-      if [ -f "$id" ]; then
-        chown 0:0 "$id"
-        chmod 0400 "$id"
-      fi
-    done
-  '';
+  lockdown = lib.concatMapStringsSep "\n" (id: let
+    path = lib.escapeShellArg id;
+  in ''
+    if [ -f ${path} ]; then
+      chown 0:0 ${path}
+      chmod 0400 ${path}
+    fi
+  '') config.age.identityPaths;
   asUser = if helpers.isDarwin then "/usr/bin/sudo -n -H -u"
     else "${pkgs.util-linux}/bin/runuser -u";
   decrypt = home: lib.escapeShellArgs (
