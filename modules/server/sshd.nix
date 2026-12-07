@@ -63,7 +63,7 @@ in {
     } // helpers.darwinAttrs {
       extraConfig = renderSettings sshSettings;
     } // helpers.linuxAttrs {
-      openFirewall = mkDefault true;
+      openFirewall = mkDefault (!config.modules.router.enable);
       ports = [ 22 ];
       settings = sshSettings // {
         MaxStartups = "10:30:60";
