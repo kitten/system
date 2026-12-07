@@ -10,6 +10,9 @@ let
   ];
 in
 {
+  "machines/pepper/encrypt/user-password.age".publicKeys = keys;
+  "machines/ramune/encrypt/user-password.age".publicKeys = keys;
+
   "modules/base/encrypt/phil-age-key.age".publicKeys = keys;
   "modules/base/encrypt/agent-age-key.age".publicKeys = keys;
 
