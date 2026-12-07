@@ -30,14 +30,12 @@
       })
     ];
 
-    home = { osConfig, ... }: {
+    home = {
       imports = [
-        inputs.agenix.homeManagerModules.default
         inputs.android-sdk.hmModules.android
         ../home
         ../machines/${hostname}/home.nix
       ];
-      age.identityPaths = osConfig.age.identityPaths;
     };
 
     specialArgs = {
