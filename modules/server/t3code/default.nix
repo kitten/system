@@ -21,7 +21,16 @@ let
     "enable" "instructions" "antigravity" "claude" "codex" "cursor" "grok" "t3code" "gh"
   ]);
 
-  servicePackages = cfg.extraPackages ++ [ pkgs.nodejs ];
+  # Disable lazy fetches in T3's background probes to prevent recursive promisor
+  # cascades, while keeping lazy fetches working in spawned agent sessions.
+  gitWrapper = pkgs.writeShellScriptBin "git" ''
+    case "''${GIT_OBJECT_DIRECTORY:-}" in
+      */tmp_objdir-t3code-*) export GIT_NO_LAZY_FETCH=1 ;;
+    esac
+    exec ${hm.programs.git.package}/bin/git "$@"
+  '';
+
+  servicePackages = cfg.extraPackages ++ [ pkgs.nodejs gitWrapper ];
 
   shell = "${hm.programs.zsh.package}/bin/zsh";
   sandbox = import ./sandbox.nix inputs { inherit home; };
