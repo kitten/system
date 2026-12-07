@@ -23,11 +23,15 @@ let
         local tmp="$dir/.tmp" ok=false
         : > "$tmp"
         for url in "$@"; do
-          if curl -sfL --max-time 30 --retry 2 "$url" >> "$tmp"; then
+          if curl -sfL --proto '=https' --tlsv1.2 --max-time 30 --max-filesize 10485760 --retry 2 "$url" >> "$tmp"; then
             ok=true
           fi
         done
-        if "$ok"; then mv "$tmp" "$out"; else rm -f "$tmp"; fi
+        if "$ok" && awk -F'"' '$2 == "cidr" { found = 1; exit } END { exit !found }' "$tmp"; then
+          mv "$tmp" "$out"
+        else
+          rm -f "$tmp"
+        fi
       }
 
       fetch "$dir/v4.json" ${v4Urls}
@@ -36,13 +40,18 @@ let
       touch "$dir/v4.json" "$dir/v6.json"
       awk -F'"' '
         BEGINFILE { elems = ""; sep = ""; n = 0 }
-        $2 == "cidr" { elems = elems sep $4; sep = ", "; n++ }
+        $2 == "cidr" && ( \
+          (FAM == 4 && $4 ~ /^([0-9]{1,3}\.){3}[0-9]{1,3}\/([89]|[12][0-9]|3[0-2])$/) || \
+          (FAM == 6 && $4 ~ /^[0-9a-fA-F:]+\/(1[6-9]|[2-9][0-9]|1[01][0-9]|12[0-8])$/) \
+        ) {
+          elems = elems sep $4; sep = ", "; n++
+        }
         ENDFILE {
           print "flush set inet filter " SET
           if (n) print "add element inet filter " SET " { " elems " }"
           printf "%d %s entries\n", n, SET > "/dev/stderr"
         }
-      ' SET=${setV4} "$dir/v4.json" SET=${setV6} "$dir/v6.json" \
+      ' FAM=4 SET=${setV4} "$dir/v4.json" FAM=6 SET=${setV6} "$dir/v6.json" \
         | nft -f -
     '';
   };
@@ -80,6 +89,26 @@ in {
         Type = "oneshot";
         StateDirectory = "nftables-blocklist";
         ExecStart = getExe updateScript;
+        CapabilityBoundingSet = [ "CAP_NET_ADMIN" ];
+        NoNewPrivileges = true;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        PrivateTmp = true;
+        PrivateDevices = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectKernelLogs = true;
+        ProtectControlGroups = true;
+        ProtectClock = true;
+        ProtectHostname = true;
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_NETLINK" "AF_UNIX" ];
+        SystemCallArchitectures = "native";
+        SystemCallFilter = [ "@system-service" "~@privileged" "~@resources" ];
       };
     };
 
