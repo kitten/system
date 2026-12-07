@@ -9,7 +9,7 @@
     lib = (import nixpkgs { inherit overlays system; }).lib;
 
     age = {
-      identityPaths = [ "/usr/local/persistent/agenix"  "/var/lib/persistent/agenix" ];
+      identityPaths = [ "/var/lib/persistent/agenix" ];
     };
 
     systemModules = modules ++ [
