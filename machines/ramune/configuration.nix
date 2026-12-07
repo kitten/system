@@ -46,11 +46,6 @@
         ];
       };
     };
-    automation = {
-      enable = true;
-      mqtt.enable = true;
-      homebridge.enable = true;
-    };
     server = {
       enable = true;
       tailscale.enable = true;
