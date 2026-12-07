@@ -43,7 +43,6 @@ helpers.darwinAttrs {
         tilesize = 46;
         mru-spaces = false;
       };
-      LaunchServices.LSQuarantine = false;
       NSGlobalDomain = {
         AppleMeasurementUnits = "Centimeters";
         AppleMetricUnits = 1;

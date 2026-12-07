@@ -28,14 +28,17 @@ in {
 
     projectBinInPath = mkOption {
       default = true;
-      description = "Whether to add ./node_modules/.bin to the session PATH.";
+      description = "Whether to append ./node_modules/.bin to PATH in interactive shells.";
       type = types.bool;
     };
   };
 
   config = mkIf cfg.js.enable {
-    home.sessionPath = optional cfg.js.projectBinInPath "./node_modules/.bin"
-      ++ [ PNPM_HOME ] ++ optional cfg.js.bun BUN_HOME;
+    home.sessionPath = [ PNPM_HOME ] ++ optional cfg.js.bun BUN_HOME;
+
+    programs.zsh.initContent = mkIf cfg.js.projectBinInPath (mkAfter ''
+      path=(''${path:#./node_modules/.bin} ./node_modules/.bin)
+    '');
 
     home.sessionVariables = {
       inherit PNPM_HOME;
@@ -47,7 +50,6 @@ in {
       VOLTA_HOME = "${config.xdg.dataHome}/volta";
 
       COREPACK_ENABLE_AUTO_PIN = "0"; # disable corepack creating packageManager entries
-      COREPACK_INTEGRITY_KEYS = "0";
       COREPACK_ENABLE_STRICT = "0";
     };
 
