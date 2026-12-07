@@ -43,7 +43,7 @@ let
 
   caCertificate = {
     name = "ca";
-    output = "modules/base/certs/";
+    output = "modules/automation/certs/";
     settings.initca = true;
   };
 

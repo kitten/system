@@ -20,7 +20,7 @@ in {
     };
 
     cafile = mkOption {
-      default = ../base/certs/ca.crt;
+      default = ./certs/ca.crt;
       type = types.path;
     };
 
