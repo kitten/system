@@ -2,8 +2,14 @@
 
 with lib;
 let
+  inherit (import ../../lib/ipv4.nix inputs) ipv4;
+
   cfg = config.modules.server;
   cfgRouter = config.modules.router;
+  intern = cfgRouter.interfaces.internal;
+  internCidrV4 = if intern != null
+    then ipv4.ipAndBitMaskToCidr (ipv4.cidrToNetworkId intern.cidr) (ipv4.cidrToBitMask intern.cidr)
+    else null;
 
   domain = config.networking.domain;
   knotEnabled = cfg.tangled.enable;
@@ -12,11 +18,25 @@ let
   jellyfinEnabled = cfg.jellyfin.enable;
   hassEnabled = cfg.home-assistant.enable;
 
+  lanClientRanges =
+    [ "127.0.0.0/8" "::1" ]
+    ++ optionals (internCidrV4 != null) [ internCidrV4 ]
+    ++ optionals (intern != null && intern.cidrV6 != null) [ intern.cidrV6 "fe80::/10" ];
+
+  allowedClientRanges =
+    lanClientRanges
+    ++ optionals tailscaleEnabled [ "100.64.0.0/10" "fd7a:115c:a1e0::/48" ];
+
   vaultwardenHandlerConfig = let
     port = toString cfg.vaultwarden.port;
     wsPort = toString cfg.vaultwarden.websocketPort;
   in if vaultwardenEnabled then ''
     route /vault* {
+      @vault_admin {
+        path_regexp (?i)^/vault/admin(/|$)
+        not remote_ip ${concatStringsSep " " lanClientRanges}
+      }
+      abort @vault_admin
       reverse_proxy /vault/* 127.0.0.1:${port} {
         header_up X-Real-IP {remote_host}
       }
@@ -75,6 +95,11 @@ let
       }
     }
   '' else "";
+
+  publicConfigs = filter (x: x != "") [
+    knotConfig
+  ];
+  hasPublicSites = publicConfigs != [];
 
   exposeConfig = let
     configs = attrsets.mapAttrsToList (name: root: ''
@@ -137,24 +162,30 @@ in helpers.linuxAttrs {
         addresses = filter (x: x != null) [ cfgRouter.address "127.0.0.1" "[::1]" ];
       in ''
         (network_paths) {
-          request_body {
-            max_size 10MB
+          @external not remote_ip ${concatStringsSep " " allowedClientRanges}
+          handle @external {
+            abort
           }
-          header {
-            X-Content-Type-Options nosniff
-            X-Frame-Options SAMEORIGIN
-            Referrer-Policy strict-origin-when-cross-origin
-            Strict-Transport-Security "max-age=31536000"
-            -Server
+          handle {
+            request_body {
+              max_size 10MB
+            }
+            header {
+              X-Content-Type-Options nosniff
+              X-Frame-Options SAMEORIGIN
+              Referrer-Policy strict-origin-when-cross-origin
+              Strict-Transport-Security "max-age=31536000"
+              -Server
+            }
+            ${vaultwardenHandlerConfig}
+            ${jellyfinHandlerConfig}
+            ${hassHandlerConfig}
+            ${exposeConfig}
           }
-          ${vaultwardenHandlerConfig}
-          ${jellyfinHandlerConfig}
-          ${hassHandlerConfig}
-          ${exposeConfig}
         }
 
         ${tailscaleConfig}
-        ${knotConfig}
+        ${concatStringsSep "\n\n" publicConfigs}
 
         :80 {
           bind ${concatStringsSep " " addresses}
@@ -168,7 +199,9 @@ in helpers.linuxAttrs {
       '';
     };
 
-    networking.firewall.allowedTCPPorts = [ 80 443 ];
-    networking.firewall.allowedUDPPorts = [ 443 ];
+    networking.firewall = mkIf hasPublicSites {
+      allowedTCPPorts = [ 80 443 ];
+      allowedUDPPorts = [ 443 ];
+    };
   };
 }
