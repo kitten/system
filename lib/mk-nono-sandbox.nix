@@ -10,13 +10,19 @@ assert lib.assertMsg (builtins.isAttrs env && lib.all builtins.isString (builtin
   "mk-nono-sandbox: env must be an attribute set of strings";
 
 let
+  # NOTE(@kitten): Deny identities in current and future system generations.
+  defaultDeny = [ "/run/agenix.d/*/*-age-key" ];
   generatedProfile = (pkgs.formats.json { }).generate "${name}-nono-unchecked.json"
     (lib.recursiveUpdate {
       meta = {
         inherit name;
         version = "1.0.0";
       };
-    } profile);
+    } (profile // {
+      filesystem = (profile.filesystem or { }) // {
+        deny = lib.unique (defaultDeny ++ (profile.filesystem.deny or [ ]));
+      };
+    }));
   profileFile = pkgs.runCommand "${name}-nono.json" {
     nativeBuildInputs = [ pkgs.buildPackages.nono pkgs.buildPackages.check-jsonschema ];
     NONO_NO_UPDATE_CHECK = "1";
