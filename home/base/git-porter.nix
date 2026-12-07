@@ -26,7 +26,7 @@ in {
       receiver = {
         searchStrict = true;
         authorizedKeys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJffcTjACQ0XJLO7iv16MVgM783KAn1q1LsaIT/kWqNn phil+agent@kitten.sh"
+          "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH84rPrzk7TnA6PnHofS5n+AxxSp/+UwWJhCnxz6T9uOae8DRmyvcLX2u7n31cA12e8LjTNBa+zU5a5w6ZqPMidUzaW+Wi6Xjlq/k6m4gwG3lmjCSD8G9v1DQOm+6eQf3g== phil+agent@kitten.sh"
         ];
         allowedPushPrefixes = [ "@kitten/" "@kitten-agent/" ];
         publishTo = [ "github.com" ];
