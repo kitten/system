@@ -66,12 +66,7 @@ let
   });
 
   mkSecrets = name: account: let
-    secret = file: {
-      inherit file;
-      group = if helpers.isDarwin then "staff" else name;
-      owner = name;
-      mode = "0400";
-    };
+    secret = file: { inherit file; };
   in optional (account.secrets.env != null)
     (nameValuePair "${name}.env" (secret account.secrets.env))
     ++ optional (account.secrets.ssh != null)
@@ -93,8 +88,9 @@ let
     group = name;
   };
 
-  mkHome = name: account: {
+  mkHome = name: account: { config, ... }: {
     imports = [ ../../home/agent account.home ];
+    age.secrets = listToAttrs (mkSecrets name account);
     modules.agent = {
       enable = true;
       inherit (account.git) name email;
@@ -127,7 +123,6 @@ in {
       nix.settings.allowed-users = attrNames accounts;
       users.users = mapAttrs mkUser accounts;
       home-manager.users = mapAttrs mkHome accounts;
-      age.secrets = listToAttrs (concatLists (mapAttrsToList mkSecrets accounts));
     }
 
     (helpers.darwinAttrs {
