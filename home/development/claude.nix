@@ -1,4 +1,4 @@
-{ lib, config, pkgs, osConfig, ... }:
+{ lib, config, pkgs, ... }:
 
 with lib;
 let
@@ -41,7 +41,7 @@ in {
       enable = true;
       package = auth.wrapWithArgs cfg.claude.package (
         [ "--prefix" "PATH" ":" (makeBinPath cfg.claude.extraPackages) ]
-        ++ auth.wrapperArgs (auth.runtimeFiles "${config.home.username}-claude" cfg.claude.environmentFile osConfig.age.secrets)
+        ++ auth.wrapperArgs (auth.runtimeFiles "${config.home.username}-claude" cfg.claude.environmentFile config.age.secrets)
       ) [ "claude" ];
       context = mkIf cfg.instructions.enable (mkBefore "@${config.modules.git.directory}/AGENTS.md\n");
       settings = recursiveUpdate {

@@ -1,4 +1,4 @@
-{ lib, config, pkgs, osConfig, ... }:
+{ lib, config, pkgs, ... }:
 
 with lib;
 let
@@ -53,7 +53,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    home.packages = [ (auth.wrap cfg.package (auth.runtimeFiles "${config.home.username}-grok" cfg.environmentFile osConfig.age.secrets) [ "grok" "agent" ]) ];
+    home.packages = [ (auth.wrap cfg.package (auth.runtimeFiles "${config.home.username}-grok" cfg.environmentFile config.age.secrets) [ "grok" "agent" ]) ];
     home.file = {
       ".grok/AGENTS.md" = mkIf instructions.enable {
         source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";

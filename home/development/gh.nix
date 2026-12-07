@@ -1,9 +1,9 @@
-{ lib, config, pkgs, osConfig, ... }:
+{ lib, config, pkgs, ... }:
 
 let
   cfg = config.modules.development.gh;
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
-  files = auth.runtimeFiles "${config.home.username}-gh" cfg.environmentFile osConfig.age.secrets;
+  files = auth.runtimeFiles "${config.home.username}-gh" cfg.environmentFile config.age.secrets;
   package = pkgs.writeShellScriptBin "gh" ''
     set -euo pipefail
     unset GH_TOKEN

@@ -1,4 +1,4 @@
-{ lib, config, pkgs, osConfig, ... }:
+{ lib, config, pkgs, ... }:
 
 with lib;
 let
@@ -6,7 +6,7 @@ let
   json = pkgs.formats.json { };
   settings = json.generate "t3code-settings.json" cfg.settings;
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
-  envFiles = auth.runtimeFiles "${config.home.username}-t3code" cfg.environmentFile osConfig.age.secrets;
+  envFiles = auth.runtimeFiles "${config.home.username}-t3code" cfg.environmentFile config.age.secrets;
   wrapperArgs = [
     "--set-default" "T3CODE_TELEMETRY_ENABLED" (boolToString cfg.telemetry)
     "--set" "T3CODE_DISABLE_AUTO_UPDATE" "true"
