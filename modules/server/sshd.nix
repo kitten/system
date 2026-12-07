@@ -8,6 +8,22 @@ let
   loginKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGgNlwxQFRcZjnOyoNQ9HDkhGrESU8J5fwd0HeF6CiYg"
   ];
+  kexAlgorithms = [
+    "-diffie-hellman-*"
+    "ecdh-sha2-nistp256"
+  ];
+  ciphers = [
+    "-aes128-ctr"
+    "aes192-ctr"
+    "aes256-ctr"
+  ];
+  macs = [
+    "-hmac-sha1*"
+    "umac-64*"
+    "hmac-sha2-256"
+    "hmac-sha2-512"
+    "umac-128@openssh.com"
+  ];
   sshSettings = {
     PermitRootLogin = "no";
     PasswordAuthentication = false;
@@ -61,11 +77,18 @@ in {
     services.openssh = {
       enable = true;
     } // helpers.darwinAttrs {
-      extraConfig = renderSettings sshSettings;
+      extraConfig = renderSettings (sshSettings // {
+        KexAlgorithms = concatStringsSep "," kexAlgorithms;
+        Ciphers = concatStringsSep "," ciphers;
+        MACs = concatStringsSep "," macs;
+      });
     } // helpers.linuxAttrs {
       openFirewall = mkDefault (!config.modules.router.enable);
       ports = [ 22 ];
       settings = sshSettings // {
+        KexAlgorithms = kexAlgorithms;
+        Ciphers = ciphers;
+        Macs = macs;
         MaxStartups = "10:30:60";
       };
     };
