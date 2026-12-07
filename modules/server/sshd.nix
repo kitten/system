@@ -14,7 +14,8 @@ let
     KbdInteractiveAuthentication = false;
     MaxAuthTries = 3;
     LoginGraceTime = 30;
-    MaxSessions = 5;
+    # Avoid spilling ControlMaster sessions past macOS's 42-instance sshd cap.
+    MaxSessions = 32;
     ClientAliveInterval = 60;
     ClientAliveCountMax = 3;
     # Clients keep forwarding disabled by default; git send requests it explicitly.
