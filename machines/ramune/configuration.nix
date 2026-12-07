@@ -15,7 +15,6 @@
     router = {
       enable = true;
       ipv6 = true;
-      upnp.enable = true;
       ppp = {
         enable = true;
         mtu = 1500;

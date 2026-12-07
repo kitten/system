@@ -157,12 +157,20 @@ in {
             limit rate 5/second burst 10 packets counter reject with icmpx type port-unreachable
           }
 
+          ${optionalString (cfg.upnp.enable && intern != null) ''
+            chain miniupnpd {}
+          ''}
+
           chain forward {
             type filter hook forward priority 0; policy drop;
             ${blockForwardRules}
             iifname { ${concatIfnames trustedInterfaces} } accept
             oifname { ${concatIfnames trustedInterfaces} } ct state { established, related } accept
             ct state invalid drop
+            ${optionalString (cfg.upnp.enable && intern != null) ''
+              ${blocklistRules}
+              jump miniupnpd
+            ''}
           }
 
           chain output {
