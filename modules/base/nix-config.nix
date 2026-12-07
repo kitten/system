@@ -35,9 +35,8 @@ in mkMerge [
           "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         ];
-        trusted-users = [ "root" "@wheel" ];
+        trusted-users = mkForce [ "root" ];
         allowed-users = [ "root" "@wheel" "${user}" ];
-        extra-trusted-users = [ "${user}" ];
         # on Apple Silicon, Rosetta 2 allows for this
         extra-platforms = mkIf (helpers.system == "aarch64-darwin") [ helpers.system "x86_64-darwin" ];
       };
