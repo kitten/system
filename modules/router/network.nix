@@ -350,6 +350,8 @@ in {
             "2606:4700:4700::1001"
             "2001:4860:4860::8844"
           ]);
+          # systemd-resolved dns-delegate scopes inherit global DNSOverTLS and have no per-delegate override;
+          # strict mode breaks Tailscale's plaintext 100.100.100.100 delegate above.
           DNSOverTLS = "opportunistic";
           MulticastDNS = mkIf cfg.mdns true;
         }
