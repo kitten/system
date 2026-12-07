@@ -1,4 +1,4 @@
-{ config, lib, helpers, ... }:
+{ config, osConfig ? {}, lib, helpers, ... }:
 
 with lib;
 let
@@ -10,7 +10,7 @@ let
 in {
   options.modules.fonts = {
     enable = mkOption {
-      default = true;
+      default = !(osConfig.modules.router.enable or false);
       description = "Whether to enable fonts options.";
       type = types.bool;
     };
