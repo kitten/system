@@ -1,4 +1,4 @@
-{ lib, config, pkgs, osConfig, ... }:
+{ lib, config, pkgs, ... }:
 
 with lib;
 let
@@ -12,7 +12,7 @@ let
       attributePRsToAgent = false;
     };
   } cfg.settings;
-  envFiles = auth.runtimeFiles "${config.home.username}-cursor" cfg.environmentFile osConfig.age.secrets;
+  envFiles = auth.runtimeFiles "${config.home.username}-cursor" cfg.environmentFile config.age.secrets;
   wrapperArgs = [
     "--set-default" "CURSOR_CONFIG_DIR" cfg.configDir
     "--prefix" "PATH" ":" (makeBinPath cfg.extraPackages)

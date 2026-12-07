@@ -12,7 +12,7 @@ let
   logDir = "/var/log/t3code";
   auth = import ../../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
   envFiles = optional (hm.modules.agent.tokenEnvFile != null) hm.modules.agent.tokenEnvFile
-    ++ auth.runtimeFiles "${cfg.account}-t3code" homeCfg.environmentFile config.age.secrets;
+    ++ auth.runtimeFiles "${cfg.account}-t3code" homeCfg.environmentFile hm.age.secrets;
 
   homeCfg = hm.modules.development.t3code;
   parentDevelopment = config.home-manager.users.${user}.modules.development;

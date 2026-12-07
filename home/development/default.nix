@@ -11,6 +11,7 @@ with lib; {
   };
 
   imports = [
+    ./agenix.nix
     ./instructions.nix
     ./antigravity.nix
     ./claude.nix
