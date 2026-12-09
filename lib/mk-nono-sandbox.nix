@@ -10,6 +10,7 @@ assert lib.assertMsg (builtins.isAttrs env && lib.all builtins.isString (builtin
   "mk-nono-sandbox: env must be an attribute set of strings";
 
 let
+  sandboxExec = pkgs.writeShellScriptBin "sandbox-exec" (builtins.readFile ./sandbox-exec.sh);
   # NOTE(@kitten): Deny identities in current and future system generations.
   defaultDeny = [ "/run/agenix.d/*/*-age-key" ];
   generatedProfile = (pkgs.formats.json { }).generate "${name}-nono-unchecked.json"
@@ -37,6 +38,7 @@ pkgs.runCommand "${name}-sandbox" {
   nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
 } ''
   makeBinaryWrapper ${lib.getExe pkgs.nono} "$out" \
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "--prefix PATH : ${sandboxExec}/bin"} \
     ${lib.escapeShellArgs (lib.concatLists (lib.mapAttrsToList (name: value: [ "--set-default" name value ]) env))} \
     --add-flags "wrap --silent --profile ${profileFile} --"
 ''

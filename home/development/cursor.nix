@@ -3,15 +3,18 @@
 with lib;
 let
   cfg = config.modules.development.cursor;
+  isAgent = config.modules.agent.enable or false;
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
   json = pkgs.formats.json { };
-  settings = recursiveUpdate {
+  settings = recursiveUpdate ({
     version = 1;
     attribution = {
       attributeCommitsToAgent = false;
       attributePRsToAgent = false;
     };
-  } cfg.settings;
+  } // optionalAttrs isAgent {
+    sandbox.mode = "disabled";
+  }) cfg.settings;
   envFiles = auth.runtimeFiles "${config.home.username}-cursor" cfg.environmentFile config.age.secrets;
   wrapperArgs = [
     "--set-default" "CURSOR_CONFIG_DIR" cfg.configDir

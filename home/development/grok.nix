@@ -3,10 +3,11 @@
 with lib;
 let
   cfg = config.modules.development.grok;
+  isAgent = config.modules.agent.enable or false;
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
   instructions = config.modules.development.instructions;
   toml = pkgs.formats.toml { };
-  settings = recursiveUpdate {
+  settings = recursiveUpdate ({
     cli.auto_update = false;
     compat = {
       claude = {
@@ -39,7 +40,9 @@ let
       feedback = false;
       subagent_bundle = false;
     };
-  } cfg.settings;
+  } // optionalAttrs isAgent {
+    sandbox.profile = "off";
+  }) cfg.settings;
 in {
   options.modules.development.grok = {
     enable = mkEnableOption "the grok CLI";

@@ -3,6 +3,7 @@
 with lib;
 let
   cfg = config.modules.development;
+  isAgent = config.modules.agent.enable or false;
   instructions = config.modules.development.instructions;
   toml = pkgs.formats.toml { };
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
@@ -34,7 +35,7 @@ in {
       enable = true;
       package = auth.wrapWithArgs cfg.codex.package [ "--prefix" "PATH" ":" (makeBinPath cfg.codex.extraPackages) ] [ "codex" ];
       mutableSettings = true;
-      settings = recursiveUpdate {
+      settings = recursiveUpdate ({
         check_for_update_on_startup = false;
         skills.bundled.enabled = false;
         features = {
@@ -48,7 +49,9 @@ in {
           generate_memories = false;
           use_memories = false;
         };
-      } cfg.codex.settings;
+      } // optionalAttrs isAgent {
+        sandbox_mode = "danger-full-access";
+      }) cfg.codex.settings;
     };
     home.file.".codex/AGENTS.md" = mkIf instructions.enable {
       source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";

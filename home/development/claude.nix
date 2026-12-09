@@ -3,6 +3,7 @@
 with lib;
 let
   cfg = config.modules.development;
+  isAgent = config.modules.agent.enable or false;
   json = pkgs.formats.json { };
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
 in {
@@ -44,7 +45,7 @@ in {
         ++ auth.wrapperArgs (auth.runtimeFiles "${config.home.username}-claude" cfg.claude.environmentFile config.age.secrets)
       ) [ "claude" ];
       context = mkIf cfg.instructions.enable (mkBefore "@${config.modules.git.directory}/AGENTS.md\n");
-      settings = recursiveUpdate {
+      settings = recursiveUpdate ({
         env = {
           DISABLE_UPDATES = "1";
           DISABLE_FEEDBACK_COMMAND = "1";
@@ -66,7 +67,9 @@ in {
         editorMode = "vim";
         theme = "dark-ansi";
         effortLevel = "high";
-      } cfg.claude.settings;
+      } // optionalAttrs isAgent {
+        sandbox.enabled = false;
+      }) cfg.claude.settings;
     };
   };
 }

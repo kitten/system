@@ -3,14 +3,18 @@
 with lib;
 let
   cfg = config.modules.development.antigravity;
+  isAgent = config.modules.agent.enable or false;
   instructions = config.modules.development.instructions;
   json = pkgs.formats.json { };
-  settings = recursiveUpdate {
+  settings = recursiveUpdate ({
     editorMode = "vim";
     showTips = false;
     showFeedbackSurvey = false;
     useG1Credits = false;
-  } cfg.settings;
+  } // optionalAttrs isAgent {
+    agentMode = "";
+    enableTerminalSandbox = false;
+  }) cfg.settings;
   package = pkgs.symlinkJoin {
     name = "antigravity-cli-configured";
     paths = [ cfg.package ];
