@@ -17,6 +17,7 @@ let
     cosmic-launcher
     cosmic-notifications
     cosmic-osd
+    cosmic-osk
     cosmic-panel
     cosmic-randr
     cosmic-session
@@ -193,7 +194,6 @@ in {
         QT_AUTO_SCREEN_SCALE_FACTOR = mkDefault 1;
         QT_ENABLE_HIGHDPI_SCALING = mkDefault 1;
         QT_QPA_PLATFORM = mkDefault "wayland;xcb";
-        GDK_BACKEND = mkDefault "wayland,x11,*";
         SDL_VIDEODRIVER = mkDefault "wayland,x11";
         NIXOS_OZONE_WL = mkDefault 1;
         MOZ_ENABLE_WAYLAND = mkDefault 1;

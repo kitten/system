@@ -77,6 +77,7 @@ in {
       steam = {
         enable = true;
         package = pkgs.steam.override {
+          extraArgs = optionalString config.modules.desktop.niri-cosmic.enable "-pipewire";
           extraPkgs = pkgs: [ pkgs.gamemode ];
         };
         remotePlay.openFirewall = true;
