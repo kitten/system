@@ -1,41 +1,73 @@
-{ lib, stdenvNoCC, fetchurl, unzip, makeWrapper }:
+{ lib
+, stdenv
+, autoPatchelfHook
+, dpkg
+, makeWrapper
+, wrapGAppsHook3
+, alsa-lib
+, at-spi2-core
+, cairo
+, cups
+, dbus
+, desktop-file-utils
+, expat
+, glib
+, gtk3
+, libGL
+, libgbm
+, libsecret
+, libx11
+, libxcb
+, libxcomposite
+, libxdamage
+, libxext
+, libxfixes
+, libxkbcommon
+, libxrandr
+, nspr
+, nss
+, pango
+, pipewire
+, systemdLibs
+, vulkan-loader
+, xdg-utils
+, stdenvNoCC
+, fetchurl
+, unzip
+}:
 
 let
+  isLinux = stdenv.hostPlatform.isLinux;
+  buildStdenv = if isLinux then stdenv else stdenvNoCC;
   sources = {
+    aarch64-linux = {
+      artifact = "arm64.deb";
+      hash = "sha256-NM6UgRLJ1SiRRk+sLU9h3aq/lLvxxwaQIVa4IuMhUdc=";
+    };
+    x86_64-linux = {
+      artifact = "amd64.deb";
+      hash = "sha256-Yw3+nQQbQmItnl1bETiz8QaBNusSr4XsNNSR4zrqoGE=";
+    };
     aarch64-darwin = {
-      arch = "arm64";
+      artifact = "arm64.zip";
       hash = "sha256-f0b9KwfJDm/ttiP0clvEAwym6GzoL2mkha1JKMqJNQ0=";
     };
     x86_64-darwin = {
-      arch = "x64";
+      artifact = "x64.zip";
       hash = "sha256-tTXgI1FofrF2lwA8/E5Vtm9u4DEU8R34aDRyTiUUXiA=";
     };
   };
-  source = sources.${stdenvNoCC.hostPlatform.system};
-in stdenvNoCC.mkDerivation rec {
+  source = sources.${buildStdenv.hostPlatform.system};
+  appName = "T3 Code (Beta)";
+  # The upstream desktop CLI shim runs this entry with Electron in Node mode.
+  cliEntry = "apps/server/dist/bin.mjs";
   pname = "t3code-desktop-bin";
   version = "0.1.13";
 
   src = fetchurl {
-    url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-${version}-${source.arch}.zip";
+    url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-${version}-${source.artifact}";
     inherit (source) hash;
   };
-
-  nativeBuildInputs = [ unzip makeWrapper ];
-  sourceRoot = ".";
-  dontConfigure = true;
-  dontBuild = true;
-  # Preserve upstream's signed bundle, including its native helpers.
-  dontFixup = true;
-
-  installPhase = ''
-    runHook preInstall
-    mkdir -p "$out/Applications" "$out/bin"
-    cp -R "T3 Code (Beta).app" "$out/Applications/"
-    makeWrapper "$out/Applications/T3 Code (Beta).app/Contents/MacOS/T3 Code (Beta)" \
-      "$out/bin/t3code-desktop"
-    runHook postInstall
-  '';
 
   meta = {
     description = "T3 Code desktop app from upstream binary releases";
@@ -45,4 +77,65 @@ in stdenvNoCC.mkDerivation rec {
     mainProgram = "t3code-desktop";
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-}
+in
+buildStdenv.mkDerivation ({
+  inherit pname version src meta;
+  dontConfigure = true;
+  dontBuild = true;
+} // (if isLinux then {
+  nativeBuildInputs = [ autoPatchelfHook dpkg makeWrapper wrapGAppsHook3 ];
+  buildInputs = [
+    alsa-lib at-spi2-core cairo cups dbus expat glib gtk3 libgbm libsecret
+    libx11 libxcb libxcomposite libxdamage libxext libxfixes libxkbcommon
+    libxrandr nspr nss pango stdenv.cc.cc.lib systemdLibs
+  ];
+  runtimeDependencies = [ libGL pipewire ];
+  # The release bundles musl variants alongside its glibc modules.
+  autoPatchelfIgnoreMissingDeps = [ "libc.musl-*.so.1" "libc.so" ];
+  dontUnpack = true;
+  dontStrip = true;
+  dontWrapGApps = true;
+
+  installPhase = ''
+    runHook preInstall
+
+    dpkg --fsys-tarfile "$src" | tar -x
+    mkdir -p "$out/libexec"
+    mv "opt/${appName}" "$out/libexec/t3code"
+    ln -sf "${lib.getLib vulkan-loader}/lib/libvulkan.so.1" "$out/libexec/t3code/libvulkan.so.1"
+    mv usr/share "$out/share"
+    substituteInPlace "$out/share/applications/t3code.desktop" \
+      --replace-fail 'Exec="/opt/${appName}/t3code" %U' 'Exec=t3code-desktop %U'
+
+    runHook postInstall
+  '';
+
+  preFixup = ''
+    app="$out/libexec/t3code"
+    makeWrapper "$app/t3code" "$out/bin/t3code-desktop" \
+      "''${gappsWrapperArgs[@]}" \
+      --suffix PATH : ${lib.makeBinPath [ desktop-file-utils xdg-utils ]} \
+      --set-default T3CODE_DESKTOP_LAUNCHER_PATH "$out/bin/t3code-desktop"
+    makeWrapper "$app/t3code" "$out/bin/t3" \
+      --set ELECTRON_RUN_AS_NODE 1 \
+      --add-flag "$app/resources/app.asar/${cliEntry}"
+  '';
+} else {
+  nativeBuildInputs = [ unzip makeWrapper ];
+  sourceRoot = ".";
+  # Preserve upstream's signed bundle, including its native helpers.
+  dontFixup = true;
+
+  installPhase = ''
+    runHook preInstall
+    mkdir -p "$out/Applications" "$out/bin"
+    cp -R "${appName}.app" "$out/Applications/"
+    bundle="$out/Applications/${appName}.app/Contents"
+    executable="$bundle/MacOS/${appName}"
+    makeWrapper "$executable" "$out/bin/t3code-desktop"
+    makeWrapper "$executable" "$out/bin/t3" \
+      --set ELECTRON_RUN_AS_NODE 1 \
+      --add-flag "\"$bundle/Resources/app.asar/${cliEntry}\""
+    runHook postInstall
+  '';
+}))

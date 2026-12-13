@@ -15,6 +15,7 @@
     };
     development = {
       enable = true;
+      t3code.enable = true;
       zig.enable = false;
       react-native.enable = false;
       terraform.enable = false;
