@@ -7,7 +7,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     git-porter = {
-      url = "github:kitten/git-porter/v0.2.0";
+      url = "github:kitten/git-porter/v0.2.1";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
@@ -15,7 +15,7 @@
     };
 
     linn = {
-      url = "github:kitten/linn/v0.4.1";
+      url = "github:kitten/linn/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

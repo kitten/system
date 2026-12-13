@@ -272,16 +272,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796680431,
-        "narHash": "sha256-agA2PZ/c67nLrmhvFl+WEe/CHR+T9VxfgHGQfjBJTTc=",
+        "lastModified": 1797075300,
+        "narHash": "sha256-AfOPMM5pemZVLgjLX0fD05kSLejzAFxXHFGV26t8xLE=",
         "owner": "kitten",
         "repo": "git-porter",
-        "rev": "6c3b7e22de4c4ebd6a1a527306cbcd873e5e6889",
+        "rev": "71d485036e082db08ebeb6ce97636796e72ba3d8",
         "type": "github"
       },
       "original": {
         "owner": "kitten",
-        "ref": "v0.2.0",
+        "ref": "v0.2.1",
         "repo": "git-porter",
         "type": "github"
       }
@@ -462,16 +462,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796475413,
-        "narHash": "sha256-y4uxMFjXFK2R7JIFbjaUNCaGQEOZaVqnsLdnqadoiXg=",
+        "lastModified": 1797002312,
+        "narHash": "sha256-O389upmvECwtCGE5cyc1lwbQHPvG4eNu/c1OC3skXws=",
         "owner": "kitten",
         "repo": "linn",
-        "rev": "5d223566a4aa1d6412dd9d88051d5bf1cb876f75",
+        "rev": "6c7df291c46caef2e79195a10f45b92c8995cc57",
         "type": "github"
       },
       "original": {
         "owner": "kitten",
-        "ref": "v0.4.1",
+        "ref": "v0.5.0",
         "repo": "linn",
         "type": "github"
       }
