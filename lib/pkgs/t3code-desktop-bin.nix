@@ -13,8 +13,11 @@
 , expat
 , glib
 , gtk3
+, gtk4
 , libGL
 , libgbm
+, libnotify
+, libpulseaudio
 , libsecret
 , libx11
 , libxcb
@@ -27,7 +30,9 @@
 , nspr
 , nss
 , pango
+, pciutils
 , pipewire
+, speechd-minimal
 , systemdLibs
 , vulkan-loader
 , xdg-utils
@@ -89,7 +94,10 @@ buildStdenv.mkDerivation ({
     libx11 libxcb libxcomposite libxdamage libxext libxfixes libxkbcommon
     libxrandr nspr nss pango stdenv.cc.cc.lib systemdLibs
   ];
-  runtimeDependencies = [ libGL pipewire ];
+  # Electron loads desktop integration libraries dynamically.
+  runtimeDependencies = [
+    gtk4 libGL libnotify libpulseaudio libsecret pciutils pipewire speechd-minimal
+  ];
   # The release bundles musl variants alongside its glibc modules.
   autoPatchelfIgnoreMissingDeps = [ "libc.musl-*.so.1" "libc.so" ];
   dontUnpack = true;
