@@ -54,6 +54,8 @@ in {
           DISABLE_ERROR_REPORTING = "1";
           CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING = "1";
           CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
+          CLAUDE_CODE_DISABLE_TERMINAL_TITLE = "1";
+          CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION = "false";
         };
         autoUpdates = false;
         autoMemoryEnabled = false;

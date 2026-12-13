@@ -141,6 +141,7 @@ in {
   config = mkIf cfg.enable {
     modules.development.t3code.settings = {
       enableProviderUpdateChecks = mkDefault false;
+      promptSuggestionsEnabled = mkDefault false;
       worktreesDirectory = mkDefault config.modules.development.instructions.worktreesDirectory;
       defaultThreadEnvMode = mkDefault "local";
       branchNamingMode = mkDefault "custom";

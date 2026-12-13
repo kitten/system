@@ -10,6 +10,7 @@ let
   toml = pkgs.formats.toml { };
   settings = recursiveUpdate ({
     cli.auto_update = false;
+    ui.prompt_suggestions = false;
     compat = {
       claude = {
         agents = false;
@@ -40,6 +41,8 @@ let
       telemetry = false;
       feedback = false;
       subagent_bundle = false;
+      title_refresh = false;
+      turn_summary = false;
     };
   } // optionalAttrs isAgent {
     sandbox.profile = "off";
