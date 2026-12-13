@@ -105,8 +105,6 @@ warnIfOutdated (buildStdenv.mkDerivation ({
   runtimeDependencies = [
     gtk4 libGL libnotify libpulseaudio libsecret pciutils pipewire speechd-minimal
   ];
-  # The release bundles musl variants alongside its glibc modules.
-  autoPatchelfIgnoreMissingDeps = [ "libc.musl-*.so.1" "libc.so" ];
   dontUnpack = true;
   dontStrip = true;
   dontWrapGApps = true;
@@ -114,7 +112,11 @@ warnIfOutdated (buildStdenv.mkDerivation ({
   installPhase = ''
     runHook preInstall
 
-    dpkg --fsys-tarfile "$src" | tar -x
+    # Skip musl modules and the other architecture's node-pty prebuild.
+    dpkg --fsys-tarfile "$src" | tar -x \
+      --exclude='@koromix/koffi-linux-*/musl_*' \
+      --exclude='@yuuang/ffi-rs-linux-*-musl' \
+      --exclude='node-pty/prebuilds/linux-${if stdenv.hostPlatform.isAarch64 then "x64" else "arm64"}'
     mkdir -p "$out/libexec"
     mv "opt/${appName}" "$out/libexec/t3code"
     ln -sf "${lib.getLib vulkan-loader}/lib/libvulkan.so.1" "$out/libexec/t3code/libvulkan.so.1"
