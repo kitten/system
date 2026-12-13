@@ -1,4 +1,5 @@
 { lib
+, t3code
 , stdenv
 , autoPatchelfHook
 , dpkg
@@ -68,6 +69,12 @@ let
   cliEntry = "apps/server/dist/bin.mjs";
   pname = "t3code-desktop-bin";
   version = "0.1.13";
+  upstreamVersion = t3code.version;
+
+  warnIfOutdated = lib.warnIf
+    (!(lib.versionOlder upstreamVersion version))
+    ("nixpkgs T3 Code ${upstreamVersion} has reached local desktop version ${version}. "
+      + "Review lib/pkgs/t3code-desktop-bin.nix.");
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-${version}-${source.artifact}";
@@ -83,7 +90,7 @@ let
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 in
-buildStdenv.mkDerivation ({
+warnIfOutdated (buildStdenv.mkDerivation ({
   inherit pname version src meta;
   dontConfigure = true;
   dontBuild = true;
@@ -146,4 +153,4 @@ buildStdenv.mkDerivation ({
       --add-flag "\"$bundle/Resources/app.asar/${cliEntry}\""
     runHook postInstall
   '';
-}))
+})))

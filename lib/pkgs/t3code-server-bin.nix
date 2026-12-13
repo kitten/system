@@ -1,8 +1,17 @@
-{ lib, stdenvNoCC, fetchurl, makeWrapper }:
+{ lib, t3code, stdenvNoCC, fetchurl, makeWrapper }:
 
-stdenvNoCC.mkDerivation rec {
-  pname = "t3code-server-bin";
+let
   version = "0.1.13";
+  upstreamVersion = t3code.version;
+
+  warnIfOutdated = lib.warnIf
+    (!(lib.versionOlder upstreamVersion version))
+    ("nixpkgs T3 Code ${upstreamVersion} has reached local server version ${version}. "
+      + "Review lib/pkgs/t3code-server-bin.nix.");
+in
+warnIfOutdated (stdenvNoCC.mkDerivation {
+  pname = "t3code-server-bin";
+  inherit version;
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/t3-${version}-darwin-arm64.tar.gz";
@@ -31,4 +40,4 @@ stdenvNoCC.mkDerivation rec {
     mainProgram = "t3";
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-}
+})

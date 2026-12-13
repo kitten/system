@@ -1,4 +1,5 @@
 self: super: {
+  codex = import ./codex.nix self super;
   t3code-desktop-bin = self.callPackage ./t3code-desktop-bin.nix { };
   t3code-server-bin = self.callPackage ./t3code-server-bin.nix { };
   git-ssh-access = self.callPackage ./git-ssh-access { };

@@ -42,6 +42,8 @@ in {
         desktop."git-worktree-root" = "${instructions.worktreesDirectory}/codex";
         skills.bundled.enabled = false;
         features = {
+          # Preserve the nixpkgs default with the upstream release binaries.
+          daemon_auto_start = false;
           external_agent_memory_import = false;
           memories = false;
           apps = false;
