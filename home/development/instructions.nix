@@ -21,20 +21,17 @@ let
       - Fetch third-party PRs with `git pr <number>` (detached HEAD)
       - Send your branch to other accounts or machines with `git send [user@host|host]`
       - Receive a branch with `git receive [user@host|host]`; updates are fast-forward only. Add `--branch <name>` to select another branch
-      - Check branch/status; preserve unrelated changes in shared checkouts
+      - Preserve unrelated changes in shared checkouts
       - git worktrees live under `${displayPath cfg.worktreesDirectory}`
     - Tools come from Nix; use `nix run nixpkgs#tool -- args` for additional tools
       - Don't directly alter live configs or tooling outside ${sharedRepos} unless requested
       - Use configured devshells: `nix develop -c <command>` or `direnv exec . <command>`
       - Don't assume Homebrew, nvm, or Cargo paths
-      - Check installed/pinned versions; discover supported commands and flags via CLI help
+      - Check the pinned tool version and its CLI help before relying on a flag
       - Shells use zsh. Quote search globs
     - Follow repo instructions, package managers, scripts, and formatters; read each checkout's agent instructions before editing
-      - Verify checkout dependencies before diagnosing test failures
       - Cross-repo tests: verify resolved packages and built artifacts, including native binaries; links affect resolution
       - Prefer headless/offscreen testing
-      - When benchmarking, use representative workloads and the intended baseline
-      - Keep changes and explanations focused. Avoid redundant docs/comments and committed temporary artifacts
 
     Use linn for cross-session memory. Identify the question from supplied material; before further research, search its specific behavior, decision or constraint (`linn search`). Avoid product-only queries and issue numbers. Read relevant results (`linn show`); search again as questions arise. Stop when sufficiently supported; verify time-sensitive claims against current primary sources. Consult `linn <command> --help` as needed. Save useful findings, insights and explanations across repositories, with context and sources (`linn add`). Correct outdated memories. Do not use linn as a task journal or changelog. Keep plans/tasks elsewhere and enduring docs in-repo. No need to mention linn.
   '';
