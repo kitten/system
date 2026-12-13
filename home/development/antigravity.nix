@@ -35,29 +35,30 @@ in {
     };
   };
 
-  config = mkIf cfg.enable {
-    home.packages = [ package ];
-    home.file.".gemini/AGENTS.md" = mkIf instructions.enable {
-      source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";
-    };
+  config = mkMerge [
+    (mkIf cfg.enable {
+      home.packages = [ package ];
+      home.file.".gemini/AGENTS.md" = mkIf instructions.enable {
+        source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";
+      };
 
-    home.activation.antigravityCliConfig =
-      hm.dag.entryAfter [ "linkGeneration" ] (hm.generators.mkImpureConfigMerger {
-        inherit pkgs;
-        format = "json";
-        empty = "{}";
-        jqOperation = "$dynamic * $static";
-        mode = "600";
-        path = "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json";
-        staticSettings = json.generate "antigravity-cli-settings.json" settings;
-      });
-
-    modules.development.t3code.settings = mkIf config.modules.development.t3code.enable {
-      providerInstances.antigravity = {
+      home.activation.antigravityCliConfig =
+        hm.dag.entryAfter [ "linkGeneration" ] (hm.generators.mkImpureConfigMerger {
+          inherit pkgs;
+          format = "json";
+          empty = "{}";
+          jqOperation = "$dynamic * $static";
+          mode = "600";
+          path = "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json";
+          staticSettings = json.generate "antigravity-cli-settings.json" settings;
+        });
+    })
+    (mkIf config.modules.development.t3code.enable {
+      modules.development.t3code.settings.providerInstances.antigravity = {
         driver = "antigravity";
         enabled = mkDefault true;
         config.binaryPath = mkDefault "${package}/bin/agy";
       };
-    };
-  };
+    })
+  ];
 }
