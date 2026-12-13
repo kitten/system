@@ -38,6 +38,20 @@ in {
   };
 
   config = mkIf cfg.claude.enable {
+    home.activation.claudeCodeGlobalConfig = hm.dag.entryAfter [ "linkGeneration" ] (
+      hm.generators.mkImpureConfigMerger {
+        inherit pkgs;
+        format = "json";
+        empty = "{}";
+        jqOperation = "$dynamic * $static";
+        mode = "600";
+        path = "${config.home.sessionVariables.CLAUDE_CONFIG_DIR or config.home.homeDirectory}/.claude.json";
+        staticSettings = json.generate "claude-code-global-config.json" {
+          prStatusFooterEnabled = false;
+        };
+      }
+    );
+
     programs.claude-code = {
       enable = true;
       package = auth.wrapWithArgs cfg.claude.package (
@@ -64,6 +78,9 @@ in {
         syncClaudeAiPlugins = false;
         disableBundledSkills = true;
         attribution = { commit = ""; pr = ""; };
+        includeGitInstructions = false;
+        fileCheckpointingEnabled = false;
+        precomputeCompactionEnabled = false;
         spinnerTipsEnabled = false;
         awaySummaryEnabled = false;
         disableRemoteControl = false;

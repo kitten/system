@@ -43,6 +43,7 @@ let
       subagent_bundle = false;
       title_refresh = false;
       turn_summary = false;
+      codebase_indexing = false;
     };
   } // optionalAttrs isAgent {
     sandbox.profile = "off";

@@ -39,6 +39,7 @@ in {
         analytics.enabled = false;
         feedback.enabled = false;
         check_for_update_on_startup = false;
+        history.persistence = "none";
         desktop."git-worktree-root" = "${instructions.worktreesDirectory}/codex";
         skills.bundled.enabled = false;
         features = {
