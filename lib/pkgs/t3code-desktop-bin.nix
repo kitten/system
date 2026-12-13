@@ -48,19 +48,19 @@ let
   sources = {
     aarch64-linux = {
       artifact = "arm64.deb";
-      hash = "sha256-NM6UgRLJ1SiRRk+sLU9h3aq/lLvxxwaQIVa4IuMhUdc=";
+      hash = "sha256-jQfiEdTHd2iUVZlMI+DsFGsn1Wq0Q+0sMU2ddDaSJJI=";
     };
     x86_64-linux = {
       artifact = "amd64.deb";
-      hash = "sha256-Yw3+nQQbQmItnl1bETiz8QaBNusSr4XsNNSR4zrqoGE=";
+      hash = "sha256-/EmtNr5dfRAb+O947wuzSsZFk9MiLyE3moKOD0OieLo=";
     };
     aarch64-darwin = {
       artifact = "arm64.zip";
-      hash = "sha256-f0b9KwfJDm/ttiP0clvEAwym6GzoL2mkha1JKMqJNQ0=";
+      hash = "sha256-hypai4NJwdynX6T8HgPsDqETpNqlvXjlBPzxNSSNmRo=";
     };
     x86_64-darwin = {
       artifact = "x64.zip";
-      hash = "sha256-tTXgI1FofrF2lwA8/E5Vtm9u4DEU8R34aDRyTiUUXiA=";
+      hash = "sha256-iSVjZsbK6MoH/YTxenc+rI9YgDL07FNqCaasyEI7ipY=";
     };
   };
   source = sources.${buildStdenv.hostPlatform.system};
@@ -68,7 +68,7 @@ let
   # The upstream desktop CLI shim runs this entry with Electron in Node mode.
   cliEntry = "apps/server/dist/bin.mjs";
   pname = "t3code-desktop-bin";
-  version = "0.1.13";
+  version = "0.1.16";
   upstreamVersion = t3code.version;
 
   warnIfOutdated = lib.warnIf

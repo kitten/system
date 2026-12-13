@@ -1,7 +1,7 @@
 { lib, t3code, stdenvNoCC, fetchurl, makeWrapper }:
 
 let
-  version = "0.1.13";
+  version = "0.1.16";
   upstreamVersion = t3code.version;
 
   warnIfOutdated = lib.warnIf
@@ -15,7 +15,7 @@ warnIfOutdated (stdenvNoCC.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/t3-${version}-darwin-arm64.tar.gz";
-    hash = "sha256-2DsuHvlVfhLzQKcplkYgPNzdXuCvMnLmkiwmQQz+85Y=";
+    hash = "sha256-qctVo5yY59E16WbtzMIioIx926I8lQ5nMKPgRe/XFLE=";
   };
 
   nativeBuildInputs = [ makeWrapper ];
