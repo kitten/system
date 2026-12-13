@@ -3,6 +3,7 @@
 with lib;
 let
   cfg = config.modules.development.cursor;
+  instructions = config.modules.development.instructions;
   isAgent = config.modules.agent.enable or false;
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
   json = pkgs.formats.json { };
@@ -18,6 +19,7 @@ let
   envFiles = auth.runtimeFiles "${config.home.username}-cursor" cfg.environmentFile config.age.secrets;
   wrapperArgs = [
     "--set-default" "CURSOR_CONFIG_DIR" cfg.configDir
+    "--set-default" "CURSOR_WORKTREES_ROOT" "${instructions.worktreesDirectory}/cursor"
     "--prefix" "PATH" ":" (makeBinPath cfg.extraPackages)
   ] ++ auth.wrapperArgs envFiles;
   package = pkgs.symlinkJoin {

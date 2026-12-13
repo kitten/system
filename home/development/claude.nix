@@ -46,6 +46,8 @@ in {
       ) [ "claude" ];
       context = mkIf cfg.instructions.enable (mkBefore "@${config.modules.git.directory}/AGENTS.md\n");
       settings = recursiveUpdate ({
+        # Claude Desktop uses this setting for SSH sessions.
+        worktree.location = "${cfg.instructions.worktreesDirectory}/claude";
         env = {
           DISABLE_UPDATES = "1";
           DISABLE_FEEDBACK_COMMAND = "1";

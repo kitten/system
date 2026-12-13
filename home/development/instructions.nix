@@ -4,8 +4,17 @@ with lib;
 let
   cfg = config.modules.development.instructions;
   isAgent = config.modules.agent.enable or false;
+  home = config.home.homeDirectory;
+  gitDirectory = config.modules.git.directory;
+
+  displayPath = path:
+    if path == home then "~"
+    else if hasPrefix "${home}/" path then "~${removePrefix home path}"
+    else path;
+  sharedRepos = displayPath gitDirectory;
+
   sharedInstructions = ''
-    - Shared repos live at `~/git/<org>/<repo>`; clone with `git get <org>/<repo>`
+    - Shared repos live at `${sharedRepos}/<org>/<repo>`; clone with `git get <org>/<repo>`
       - Use SSH remotes
       - For forks, `origin` is the fork and `upstream` the canonical repo. The local default branch tracks `upstream/<default>`
       - After adding any remote, run `git normalize-remotes`
@@ -13,8 +22,9 @@ let
       - Send your branch to other accounts or machines with `git send [user@host|host]`
       - Receive a branch with `git receive [user@host|host]`; updates are fast-forward only. Add `--branch <name>` to select another branch
       - Check branch/status; preserve unrelated changes in shared checkouts
+      - git worktrees live under `${displayPath cfg.worktreesDirectory}`
     - Tools come from Nix; use `nix run nixpkgs#tool -- args` for additional tools
-      - Don't directly alter live configs or tooling outside ~/git unless requested
+      - Don't directly alter live configs or tooling outside ${sharedRepos} unless requested
       - Use configured devshells: `nix develop -c <command>` or `direnv exec . <command>`
       - Don't assume Homebrew, nvm, or Cargo paths
       - Check installed/pinned versions; discover supported commands and flags via CLI help
@@ -49,6 +59,13 @@ in {
       description = "Additional instructions for this account. Public text only; stored in the Nix store.";
     };
 
+    worktreesDirectory = mkOption {
+      type = types.strMatching "/[^\n]+";
+      default = "${gitDirectory}/.worktrees";
+      defaultText = literalExpression "\"\${config.modules.git.directory}/.worktrees\"";
+      description = "Absolute base directory for Git worktrees.";
+    };
+
     text = mkOption {
       type = types.lines;
       readOnly = true;
@@ -61,6 +78,6 @@ in {
 
   config = mkIf cfg.enable {
     home.packages = [ pkgs.linn ];
-    home.file."${config.modules.git.directory}/AGENTS.md".text = cfg.text;
+    home.file."${gitDirectory}/AGENTS.md".text = cfg.text;
   };
 }

@@ -36,7 +36,10 @@ in {
       package = auth.wrapWithArgs cfg.codex.package [ "--prefix" "PATH" ":" (makeBinPath cfg.codex.extraPackages) ] [ "codex" ];
       mutableSettings = true;
       settings = recursiveUpdate ({
+        analytics.enabled = false;
+        feedback.enabled = false;
         check_for_update_on_startup = false;
+        desktop."git-worktree-root" = "${instructions.worktreesDirectory}/codex";
         skills.bundled.enabled = false;
         features = {
           external_agent_memory_import = false;

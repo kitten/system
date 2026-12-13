@@ -141,7 +141,7 @@ in {
   config = mkIf cfg.enable {
     modules.development.t3code.settings = {
       enableProviderUpdateChecks = mkDefault false;
-      worktreesDirectory = mkDefault "${config.modules.git.directory}/.worktrees";
+      worktreesDirectory = mkDefault config.modules.development.instructions.worktreesDirectory;
       defaultThreadEnvMode = mkDefault "local";
       branchNamingMode = mkDefault "custom";
       branchNameInstructions = mkDefault "Use `@kitten/` followed by semantic keyword (`fix/`, `refactor/`, `chore/`, etc), followed by short description or issue ID.";

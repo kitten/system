@@ -6,6 +6,7 @@ let
   isAgent = config.modules.agent.enable or false;
   auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
   instructions = config.modules.development.instructions;
+  worktreesDirectory = "${instructions.worktreesDirectory}/grok";
   toml = pkgs.formats.toml { };
   settings = recursiveUpdate ({
     cli.auto_update = false;
@@ -57,11 +58,15 @@ in {
 
   config = mkIf cfg.enable {
     home.packages = [ (auth.wrap cfg.package (auth.runtimeFiles "${config.home.username}-grok" cfg.environmentFile config.age.secrets) [ "grok" "agent" ]) ];
+    home.activation.grokDirectories = hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
+      run mkdir -p -- ${escapeShellArg worktreesDirectory}
+    '';
     home.file = {
       ".grok/AGENTS.md" = mkIf instructions.enable {
         source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";
       };
       ".grok/managed_config.toml".source = toml.generate "grok-managed-config.toml" settings;
+      ".grok/worktrees".source = config.lib.file.mkOutOfStoreSymlink worktreesDirectory;
     };
     assertions = [{
       assertion = !instructions.enable || stringLength instructions.text <= 10000;
