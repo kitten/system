@@ -48,7 +48,6 @@ in {
       in {
         enable = cfg.audio.enable;
         pulse.enable = true;
-        jack.enable = true;
         alsa = {
           enable = true;
           support32Bit = mkDefault true;

@@ -103,9 +103,11 @@
       self.overlays.lix
       inputs.linn.overlays.default
       inputs.android-sdk.overlays.default
-      (self: super: {
-        zen-browser = inputs.zen-browser.packages.${self.system}.beta;
-        pinentry-touchid = inputs.pinentry-touchid.packages.${self.system}.default;
+      (final: _: let
+        inherit (final.stdenv.hostPlatform) system;
+      in {
+        zen-browser = inputs.zen-browser.packages.${system}.beta;
+        pinentry-touchid = inputs.pinentry-touchid.packages.${system}.default;
       })
     ];
   in {

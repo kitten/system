@@ -943,11 +943,11 @@
       },
       "locked": {
         "dir": "nix",
-        "lastModified": 1791121199,
-        "narHash": "sha256-0RC9uqbjL930iBy2Q37MC+DPP4NnQNU2dB06cQvRmyU=",
+        "lastModified": 1797181207,
+        "narHash": "sha256-kwzM556VXQgpYsccL8pb46JJuEpRELtJZkCM4oofmGw=",
         "owner": "kitten",
         "repo": "yeetmouse",
-        "rev": "963378ae9360bbff2235d2ac63cf501ccc8f75a4",
+        "rev": "2c7dfe5bb360f9837c99f4ad5a7df5a3111fce51",
         "type": "github"
       },
       "original": {
