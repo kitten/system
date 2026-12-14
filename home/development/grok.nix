@@ -11,6 +11,8 @@ let
   settings = recursiveUpdate ({
     cli.auto_update = false;
     ui.prompt_suggestions = false;
+    memory.enabled = false;
+    memory_v2.enabled = false;
     compat = {
       claude = {
         agents = false;
@@ -41,6 +43,7 @@ let
       telemetry = false;
       feedback = false;
       subagent_bundle = false;
+      session_search = false;
       title_refresh = false;
       turn_summary = false;
       codebase_indexing = false;

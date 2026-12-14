@@ -66,7 +66,6 @@ in {
           DISABLE_UPDATES = "1";
           DISABLE_FEEDBACK_COMMAND = "1";
           DISABLE_ERROR_REPORTING = "1";
-          CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING = "1";
           CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
           CLAUDE_CODE_DISABLE_TERMINAL_TITLE = "1";
           CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION = "false";
@@ -77,6 +76,12 @@ in {
         syncClaudeAiSkills = false;
         syncClaudeAiPlugins = false;
         disableBundledSkills = true;
+        permissions.deny = [
+          "Workflow"
+          "Artifact"
+          "ShareOnboardingGuide"
+          "ScheduleWakeup"
+        ];
         attribution = { commit = ""; pr = ""; };
         includeGitInstructions = false;
         fileCheckpointingEnabled = false;
@@ -87,7 +92,6 @@ in {
         feedbackSurveyRate = 0.0;
         editorMode = "vim";
         theme = "dark-ansi";
-        effortLevel = "high";
       } // optionalAttrs isAgent {
         sandbox.enabled = false;
       }) cfg.claude.settings;

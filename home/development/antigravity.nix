@@ -20,7 +20,9 @@ let
     paths = [ cfg.package ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
-      wrapProgram "$out/bin/agy" --set AGY_CLI_DISABLE_AUTO_UPDATE true
+      # T3 launches ACP with a private profile. Only ACP accepts this flag.
+      wrapProgram "$out/bin/agy" --set AGY_CLI_DISABLE_AUTO_UPDATE true \
+        --run 'if [ "$1" = acp ]; then shift; set -- acp --include-default-customizations=false "$@"; fi'
     '';
     meta = cfg.package.meta or { };
   };
