@@ -12,6 +12,7 @@ let
   settings = recursiveUpdate ({
     cli.auto_update = false;
     keys.vim = "all";
+    models.allowed_models = [ "grok-*" "composer-*" ];
     ui.prompt_suggestions = false;
     memory.enabled = false;
     memory_v2.enabled = false;
