@@ -2,33 +2,59 @@
 
 with lib;
 let
-  cfg = config.modules.development;
+  cfg = config.modules.development.claude;
+  cli = import ./lib/agent-cli.nix { inherit lib config pkgs; };
+  inherit (config.modules.development) instructions js react-native;
   isAgent = config.modules.agent.enable or false;
   json = pkgs.formats.json { };
-  auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
+
+  settings = recursiveUpdate ({
+    # Claude Desktop uses this setting for SSH sessions.
+    worktree.location = "${instructions.worktreesDirectory}/claude";
+    env = {
+      DISABLE_UPDATES = "1";
+      DISABLE_FEEDBACK_COMMAND = "1";
+      DISABLE_ERROR_REPORTING = "1";
+      CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
+      CLAUDE_CODE_DISABLE_TERMINAL_TITLE = "1";
+      CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION = "false";
+    };
+    autoUpdates = false;
+    autoMemoryEnabled = false;
+    disableClaudeAiConnectors = true;
+    syncClaudeAiSkills = false;
+    syncClaudeAiPlugins = false;
+    disableBundledSkills = true;
+    permissions.deny = [
+      "Workflow"
+      "Artifact"
+      "ShareOnboardingGuide"
+      "ScheduleWakeup"
+    ];
+    attribution = { commit = ""; pr = ""; };
+    includeGitInstructions = false;
+    fileCheckpointingEnabled = false;
+    precomputeCompactionEnabled = false;
+    spinnerTipsEnabled = false;
+    awaySummaryEnabled = false;
+    disableRemoteControl = false;
+    feedbackSurveyRate = 0.0;
+    editorMode = "vim";
+    theme = "dark-ansi";
+  } // optionalAttrs isAgent {
+    sandbox.enabled = false;
+  }) cfg.settings;
 in {
   options.modules.development.claude = {
-    environmentFile = auth.environmentFileOptions ./encrypt/claude.env.age;
-
     enable = mkOption {
-      default = cfg.js.enable || cfg.react-native.enable;
+      default = js.enable || react-native.enable;
       example = true;
       description = "Whether to enable Claude Code configuration.";
       type = types.bool;
     };
-
-    package = mkOption {
-      default = pkgs.claude-code;
-      description = "Claude Code CLI package.";
-      type = types.package;
-    };
-
-    extraPackages = mkOption {
-      type = types.listOf types.package;
-      default = [ pkgs.linn ];
-      defaultText = literalExpression "[ pkgs.linn ]";
-      description = "Packages added to Claude Code's PATH.";
-    };
+    package = mkPackageOption pkgs "claude-code" { };
+    extraPackages = cli.extraPackagesOption "Claude Code";
+    environmentFile = cli.environmentFileOptions ./encrypt/claude.env.age;
 
     settings = mkOption {
       type = json.type;
@@ -37,64 +63,18 @@ in {
     };
   };
 
-  config = mkIf cfg.claude.enable {
-    home.activation.claudeCodeGlobalConfig = hm.dag.entryAfter [ "linkGeneration" ] (
-      hm.generators.mkImpureConfigMerger {
-        inherit pkgs;
-        format = "json";
-        empty = "{}";
-        jqOperation = "$dynamic * $static";
-        mode = "600";
-        path = "${config.home.sessionVariables.CLAUDE_CONFIG_DIR or config.home.homeDirectory}/.claude.json";
-        staticSettings = json.generate "claude-code-global-config.json" {
-          prStatusFooterEnabled = false;
-        };
-      }
-    );
-
+  config = mkIf cfg.enable {
     programs.claude-code = {
       enable = true;
-      package = auth.wrapWithArgs cfg.claude.package (
-        [ "--prefix" "PATH" ":" (makeBinPath cfg.claude.extraPackages) ]
-        ++ auth.wrapperArgs (auth.runtimeFiles "${config.home.username}-claude" cfg.claude.environmentFile config.age.secrets)
-      ) [ "claude" ];
-      context = mkIf cfg.instructions.enable (mkBefore "@${config.modules.git.directory}/AGENTS.md\n");
-      settings = recursiveUpdate ({
-        # Claude Desktop uses this setting for SSH sessions.
-        worktree.location = "${cfg.instructions.worktreesDirectory}/claude";
-        env = {
-          DISABLE_UPDATES = "1";
-          DISABLE_FEEDBACK_COMMAND = "1";
-          DISABLE_ERROR_REPORTING = "1";
-          CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
-          CLAUDE_CODE_DISABLE_TERMINAL_TITLE = "1";
-          CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION = "false";
-        };
-        autoUpdates = false;
-        autoMemoryEnabled = false;
-        disableClaudeAiConnectors = true;
-        syncClaudeAiSkills = false;
-        syncClaudeAiPlugins = false;
-        disableBundledSkills = true;
-        permissions.deny = [
-          "Workflow"
-          "Artifact"
-          "ShareOnboardingGuide"
-          "ScheduleWakeup"
-        ];
-        attribution = { commit = ""; pr = ""; };
-        includeGitInstructions = false;
-        fileCheckpointingEnabled = false;
-        precomputeCompactionEnabled = false;
-        spinnerTipsEnabled = false;
-        awaySummaryEnabled = false;
-        disableRemoteControl = false;
-        feedbackSurveyRate = 0.0;
-        editorMode = "vim";
-        theme = "dark-ansi";
-      } // optionalAttrs isAgent {
-        sandbox.enabled = false;
-      }) cfg.claude.settings;
+      package = cli.wrapPackage "claude" cfg;
+      context = mkIf instructions.enable (mkBefore "@${config.modules.git.directory}/AGENTS.md\n");
+      inherit settings;
+    };
+
+    home.activation.claudeCodeGlobalConfig = cli.mergeJson {
+      path = "${config.home.sessionVariables.CLAUDE_CONFIG_DIR or config.home.homeDirectory}/.claude.json";
+      name = "claude-code-global-config.json";
+      settings.prStatusFooterEnabled = false;
     };
   };
 }

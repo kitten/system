@@ -2,17 +2,17 @@
 
 with lib;
 let
-  inherit (config.modules.development) devin instructions t3code;
-  env = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
-  envFiles = env.runtimeFiles "${config.home.username}-devin" devin.environmentFile config.age.secrets;
-  wrapperArgs = [ "--prefix" "PATH" ":" (makeBinPath devin.extraPackages) ]
-    ++ env.wrapperArgs envFiles;
-  # The wrapper has one output. Include Devin's separate manual pages in it.
-  package = (env.wrapWithArgs devin.package wrapperArgs [ "devin" ]).overrideAttrs (old: {
-    paths = old.paths ++ optional (devin.package ? man) devin.package.man;
+  cfg = config.modules.development.devin;
+  cli = import ./lib/agent-cli.nix { inherit lib config pkgs; };
+  inherit (config.modules.development) t3code;
+  json = pkgs.formats.json { };
+
+  # The wrapper has only one output, but Devin ships its man pages separately.
+  package = (cli.wrapPackage "devin" cfg).overrideAttrs (old: {
+    paths = old.paths ++ optional (cfg.package ? man) cfg.package.man;
     meta = removeAttrs old.meta [ "outputsToInstall" ];
   });
-  json = pkgs.formats.json { };
+
   settings = recursiveUpdate {
     attribution = false;
     auto_update = false;
@@ -20,7 +20,6 @@ let
     show_hints = false;
     theme_mode = "terminal-dark";
 
-    # Keep standard project instructions and skip cross-provider imports.
     read_config_from = {
       agents_standard = true;
       codex = false;
@@ -33,18 +32,14 @@ let
       zed = false;
       cloud = false;
     };
-  } devin.settings;
+  } cfg.settings;
 in {
   options.modules.development.devin = {
     enable = mkEnableOption "Devin CLI";
     package = mkPackageOption pkgs "devin-cli" { };
-    extraPackages = mkOption {
-      type = types.listOf types.package;
-      default = [ pkgs.linn ];
-      defaultText = literalExpression "[ pkgs.linn ]";
-      description = "Packages added to Devin CLI's PATH.";
-    };
-    environmentFile = env.environmentFileOptions ./encrypt/devin.env.age;
+    extraPackages = cli.extraPackagesOption "Devin CLI";
+    environmentFile = cli.environmentFileOptions ./encrypt/devin.env.age;
+
     settings = mkOption {
       type = json.type;
       default = { };
@@ -52,21 +47,14 @@ in {
     };
   };
 
-  config = mkIf devin.enable {
+  config = mkIf cfg.enable {
     home.packages = [ package ];
-    xdg.configFile."devin/AGENTS.md" = mkIf instructions.enable {
-      source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";
+    xdg.configFile."devin/AGENTS.md" = cli.instructionsFile;
+    home.activation.devinCliConfig = cli.mergeJson {
+      inherit settings;
+      path = "${config.xdg.configHome}/devin/config.json";
+      name = "devin-settings.json";
     };
-    home.activation.devinCliConfig =
-      hm.dag.entryAfter [ "linkGeneration" ] (hm.generators.mkImpureConfigMerger {
-        inherit pkgs;
-        format = "json";
-        empty = "{}";
-        jqOperation = "$dynamic * $static";
-        mode = "600";
-        path = "${config.xdg.configHome}/devin/config.json";
-        staticSettings = json.generate "devin-settings.json" settings;
-      });
 
     modules.development.t3code.settings.providerInstances.devin = mkIf t3code.enable {
       driver = "acpRegistry";

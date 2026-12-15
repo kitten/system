@@ -2,27 +2,46 @@
 
 with lib;
 let
-  cfg = config.modules.development;
+  cfg = config.modules.development.codex;
+  cli = import ./lib/agent-cli.nix { inherit lib config pkgs; };
+  inherit (config.modules.development) instructions js react-native;
   isAgent = config.modules.agent.enable or false;
-  instructions = config.modules.development.instructions;
   toml = pkgs.formats.toml { };
-  auth = import ../../lib/shell-env-wrapper.nix { inherit lib pkgs; };
+
+  settings = recursiveUpdate ({
+    analytics.enabled = false;
+    feedback.enabled = false;
+    check_for_update_on_startup = false;
+    history.persistence = "none";
+    desktop."git-worktree-root" = "${instructions.worktreesDirectory}/codex";
+    skills.bundled.enabled = false;
+    features = {
+      # Preserve the nixpkgs default with the upstream release binaries.
+      daemon_auto_start = false;
+      external_agent_memory_import = false;
+      memories = false;
+      apps = false;
+      plugins = false;
+      remote_plugin = false;
+    };
+    memories = {
+      generate_memories = false;
+      use_memories = false;
+    };
+  } // optionalAttrs isAgent {
+    sandbox_mode = "danger-full-access";
+  }) cfg.settings;
 in {
   options.modules.development.codex = {
     enable = mkOption {
-      default = cfg.js.enable || cfg.react-native.enable;
+      default = js.enable || react-native.enable;
       example = true;
       description = "Whether to enable Codex configuration.";
       type = types.bool;
     };
-
     package = mkPackageOption pkgs "codex" { };
-    extraPackages = mkOption {
-      type = types.listOf types.package;
-      default = [ pkgs.linn ];
-      defaultText = literalExpression "[ pkgs.linn ]";
-      description = "Packages added to Codex's PATH.";
-    };
+    extraPackages = cli.extraPackagesOption "Codex";
+
     settings = mkOption {
       type = toml.type;
       default = { };
@@ -30,37 +49,14 @@ in {
     };
   };
 
-  config = mkIf cfg.codex.enable {
+  config = mkIf cfg.enable {
     programs.codex = {
       enable = true;
-      package = auth.wrapWithArgs cfg.codex.package [ "--prefix" "PATH" ":" (makeBinPath cfg.codex.extraPackages) ] [ "codex" ];
+      package = cli.wrapPackage "codex" cfg;
       mutableSettings = true;
-      settings = recursiveUpdate ({
-        analytics.enabled = false;
-        feedback.enabled = false;
-        check_for_update_on_startup = false;
-        history.persistence = "none";
-        desktop."git-worktree-root" = "${instructions.worktreesDirectory}/codex";
-        skills.bundled.enabled = false;
-        features = {
-          # Preserve the nixpkgs default with the upstream release binaries.
-          daemon_auto_start = false;
-          external_agent_memory_import = false;
-          memories = false;
-          apps = false;
-          plugins = false;
-          remote_plugin = false;
-        };
-        memories = {
-          generate_memories = false;
-          use_memories = false;
-        };
-      } // optionalAttrs isAgent {
-        sandbox_mode = "danger-full-access";
-      }) cfg.codex.settings;
+      inherit settings;
     };
-    home.file.".codex/AGENTS.md" = mkIf instructions.enable {
-      source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";
-    };
+
+    home.file.".codex/AGENTS.md" = cli.instructionsFile;
   };
 }

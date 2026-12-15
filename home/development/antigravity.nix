@@ -1,20 +1,13 @@
-{ lib, pkgs, config, ... }:
+{ lib, config, pkgs, ... }:
 
 with lib;
 let
   cfg = config.modules.development.antigravity;
+  cli = import ./lib/agent-cli.nix { inherit lib config pkgs; };
+  inherit (config.modules.development) t3code;
   isAgent = config.modules.agent.enable or false;
-  instructions = config.modules.development.instructions;
   json = pkgs.formats.json { };
-  settings = recursiveUpdate ({
-    editorMode = "vim";
-    showTips = false;
-    showFeedbackSurvey = false;
-    useG1Credits = false;
-  } // optionalAttrs isAgent {
-    agentMode = "";
-    enableTerminalSandbox = false;
-  }) cfg.settings;
+
   package = pkgs.symlinkJoin {
     name = "antigravity-cli-configured";
     paths = [ cfg.package ];
@@ -26,10 +19,21 @@ let
     '';
     meta = cfg.package.meta or { };
   };
+
+  settings = recursiveUpdate ({
+    editorMode = "vim";
+    showTips = false;
+    showFeedbackSurvey = false;
+    useG1Credits = false;
+  } // optionalAttrs isAgent {
+    agentMode = "";
+    enableTerminalSandbox = false;
+  }) cfg.settings;
 in {
   options.modules.development.antigravity = {
     enable = mkEnableOption "the Google Antigravity CLI";
     package = mkPackageOption pkgs "antigravity-cli" { };
+
     settings = mkOption {
       type = json.type;
       default = { };
@@ -37,30 +41,21 @@ in {
     };
   };
 
-  config = mkMerge [
-    (mkIf cfg.enable {
-      home.packages = [ package ];
-      home.file.".gemini/AGENTS.md" = mkIf instructions.enable {
-        source = config.lib.file.mkOutOfStoreSymlink "${config.modules.git.directory}/AGENTS.md";
+  config = {
+    home = mkIf cfg.enable {
+      packages = [ package ];
+      file.".gemini/AGENTS.md" = cli.instructionsFile;
+      activation.antigravityCliConfig = cli.mergeJson {
+        inherit settings;
+        path = "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json";
+        name = "antigravity-cli-settings.json";
       };
+    };
 
-      home.activation.antigravityCliConfig =
-        hm.dag.entryAfter [ "linkGeneration" ] (hm.generators.mkImpureConfigMerger {
-          inherit pkgs;
-          format = "json";
-          empty = "{}";
-          jqOperation = "$dynamic * $static";
-          mode = "600";
-          path = "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json";
-          staticSettings = json.generate "antigravity-cli-settings.json" settings;
-        });
-    })
-    (mkIf config.modules.development.t3code.enable {
-      modules.development.t3code.settings.providerInstances.antigravity = {
-        driver = "antigravity";
-        enabled = mkDefault true;
-        config.binaryPath = mkDefault "${package}/bin/agy";
-      };
-    })
-  ];
+    modules.development.t3code.settings.providerInstances.antigravity = mkIf t3code.enable {
+      driver = "antigravity";
+      enabled = mkDefault true;
+      config.binaryPath = mkDefault "${package}/bin/agy";
+    };
+  };
 }
