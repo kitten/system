@@ -16,6 +16,7 @@ with lib; {
     ./antigravity.nix
     ./claude.nix
     ./codex.nix
+    ./devin.nix
     ./grok.nix
     ./gh.nix
     ./js.nix

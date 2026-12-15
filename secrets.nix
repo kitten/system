@@ -29,6 +29,7 @@ in
 
   "home/development/encrypt/claude.env.age".publicKeys = userKeys ++ agentKeys;
   "home/development/encrypt/grok.env.age".publicKeys = userKeys ++ agentKeys;
+  "home/development/encrypt/devin.env.age".publicKeys = userKeys ++ agentKeys;
   "home/development/encrypt/gh.env.age".publicKeys = userKeys;
   "home/development/encrypt/git-publication.age".publicKeys = userKeys;
 
