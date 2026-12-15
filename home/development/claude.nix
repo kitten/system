@@ -66,7 +66,9 @@ in {
   config = mkIf cfg.enable {
     programs.claude-code = {
       enable = true;
-      package = cli.wrapPackage "claude" cfg;
+      package = cli.wrapPackage "claude" (cfg // {
+        extraWrapperArgs = [ "--add-flags" "--strict-mcp-config" ];
+      });
       context = mkIf instructions.enable (mkBefore "@${config.modules.git.directory}/AGENTS.md\n");
       inherit settings;
     };

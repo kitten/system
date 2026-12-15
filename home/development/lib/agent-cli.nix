@@ -17,7 +17,8 @@ in {
   wrapPackage = name: cfg: let
     files = env.runtimeFiles "${config.home.username}-${name}" cfg.environmentFile config.age.secrets;
     args = [ "--prefix" "PATH" ":" (makeBinPath cfg.extraPackages) ]
-      ++ optionals (cfg ? environmentFile) (env.wrapperArgs files);
+      ++ optionals (cfg ? environmentFile) (env.wrapperArgs files)
+      ++ (cfg.extraWrapperArgs or [ ]);
   in env.wrapWithArgs cfg.package args [ name ];
 
   instructionsFile = mkIf config.modules.development.instructions.enable {
