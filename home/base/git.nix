@@ -39,6 +39,9 @@ let
       .envrc.local
       /.direnv/
       /.devshell/
+
+      # Local scratch space
+      /.scratch/
     '' +
       (optionalString claude.enable ''
         .claude/

@@ -22,6 +22,7 @@ let
       - Send your branch to other accounts or machines with `git send [user@host|host]`
       - Receive a branch with `git receive [user@host|host]`; updates are fast-forward only. Add `--branch <name>` to select another branch
       - Preserve unrelated changes in shared checkouts
+      - Use `.scratch/` at the checkout root for temporary working files
       - git worktrees live under `${displayPath cfg.worktreesDirectory}`
     - Tools come from Nix; use `nix run nixpkgs#tool -- args` for additional tools
       - Don't directly alter live configs or tooling outside ${sharedRepos} unless requested
