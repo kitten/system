@@ -18,7 +18,7 @@ let
   parentDevelopment = config.home-manager.users.${user}.modules.development;
 
   developmentDefaults = mapAttrs (_: mkDefault) (removeAttrs parentDevelopment [
-    "enable" "instructions" "antigravity" "claude" "codex" "cursor" "grok" "t3code" "gh"
+    "enable" "instructions" "antigravity" "claude" "codex" "grok" "t3code" "gh"
   ]);
 
   # Disable lazy fetches in T3's background probes to prevent recursive promisor
@@ -155,10 +155,6 @@ in helpers.darwinAttrs {
           environmentFile.enable = mkDefault true;
         };
         codex.enable = mkDefault true;
-        cursor = {
-          enable = mkDefault true;
-          environmentFile.enable = mkDefault true;
-        };
         grok = {
           enable = mkDefault true;
           environmentFile.enable = mkDefault true;

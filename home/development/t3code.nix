@@ -83,7 +83,6 @@ in {
     };
 
     environmentFile = envWrapper.environmentFileOptions [
-      ./encrypt/cursor.env.age
       ./encrypt/grok.env.age
     ];
 
