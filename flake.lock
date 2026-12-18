@@ -272,16 +272,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797075300,
-        "narHash": "sha256-AfOPMM5pemZVLgjLX0fD05kSLejzAFxXHFGV26t8xLE=",
+        "lastModified": 1797617457,
+        "narHash": "sha256-Rho91HFBv0SluoBJoWH/O4VFfFKNFju1DX7YdOCxJ2Q=",
         "owner": "kitten",
         "repo": "git-porter",
-        "rev": "71d485036e082db08ebeb6ce97636796e72ba3d8",
+        "rev": "19604a3409e8510f11ad3076983547e6aa556dbb",
         "type": "github"
       },
       "original": {
         "owner": "kitten",
-        "ref": "v0.2.1",
+        "ref": "v0.2.2",
         "repo": "git-porter",
         "type": "github"
       }
